@@ -758,30 +758,61 @@ function say(kind, html){ const el = $("#rmsg"); el.replaceChildren(); if (!kind
   const box = h("div", { class: "rmsg " + kind }); html.forEach(x => box.append(x)); box.append(h("button", { type: "button", "aria-label": "Dismiss" }, "✕"));
   box.querySelector("button").addEventListener("click", () => el.replaceChildren()); el.append(box); }
 function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]); }
-$("#refresh").addEventListener("click", async () => {
+/* Refresh = the full check: start the same job the 2-hourly update runs (pull fresh numbers from Google, update sent links),
+   then wait for it to save and redraw. Progress is shown the whole way; if anything fails, keep the old numbers and say why. */
+const SYNC_TASK = "trig_01LRneemoXAqbu8t2DdvUZgp", CCR = "Claude Code Remote";
+const synced = d => d && (d.synced_at || d.generated_at) || "";
+async function readLatest(){ const db = await getDB(); if (!db) throw new Error("db");
+  const snap = await db.doc("stats/latest").get(); const d = snap && (typeof snap.data === "function" ? snap.data() : (snap.data || snap));
+  if (!d || !d.generated_at) return null; const out = JSON.parse(JSON.stringify(d)); out.sent = await fetchSent(db); return out; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const STEPS = [[0, "Starting the full check…"], [8, "Asking Google for your newest visitors…"], [35, "Google is putting the numbers together…"], [70, "Checking your sent emails and links…"], [88, "Saving…"]];
+function failMsg(why){ const when = S ? new Date(S.generated_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : null;
+  say("err", [h("span", null, h("b", null, "Couldn’t do a full refresh. "), why + " ", when ? `You’re still seeing numbers from ${when}.` : "")]); }
+async function fullRefresh(resumeFrom){
   const b = $("#refresh"); if (b.classList.contains("spin")) return; b.classList.add("spin"); say(null);
-  const before = S && S.generated_at; let p = 5; progress(p);
-  clearInterval(pTimer); pTimer = setInterval(() => { p = Math.min(p + (90 - p) * 0.08, 90); progress(p); }, 120);
+  const before = resumeFrom ? resumeFrom.before : synced(S), t0 = resumeFrom ? resumeFrom.t0 : Date.now();
+  const EST = 7 * 60e3, MAX = 22 * 60e3; let pct = 2;
+  const label = () => { const p = pct; let l = STEPS[0][1]; STEPS.forEach(([at, txt]) => { if (p >= at) l = txt; }); return `${l} ${Math.round(p)}%`; };
+  clearInterval(pTimer); progress(pct, label());
+  pTimer = setInterval(() => { const el = Date.now() - t0; pct = Math.min(95, el < EST ? 4 + 84 * el / EST : 88 + 7 * (1 - Math.exp(-(el - EST) / 180e3))); progress(pct, label()); }, 500);
   try {
-    progress(Math.max(p, 15), "Connecting…"); await withTimeout(getDB(), 11000);
-    progress(Math.max(p, 45), "Loading…"); const fresh = await withTimeout(fetchStats(), 15000); await loadNames();
-    if (!fresh || !fresh.generated_at) throw new Error("empty");
-    progress(Math.max(p, 85), "Drawing…"); if ($("#app").hidden) start(fresh); else { S = fresh; render(); } progressDone(true);
-    if (fresh.generated_at === before) say("info", [h("span", null, h("b", null, "Up to date. "), `You already have the newest numbers (from ${new Date(fresh.generated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}). The next automatic check is at ${nextCheck()}.`)]);
-    else toast("Loaded the newest numbers");
-  } catch (e) {
-    progressDone(false);
-    const when = S ? new Date(S.generated_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : null;
-    say("err", [h("span", null, h("b", null, "Couldn’t refresh. "), e && e.message === "timeout" ? "The data took too long to load. " : "The data couldn’t be loaded. ",
-      when ? `You’re still seeing data from ${when}. Check your connection and tap Refresh again.` : "Check your connection and tap Refresh again.")]);
-  } finally { b.classList.remove("spin"); }
-});
+    if (!resumeFrom) {
+      const mcp = await withTimeout(claude.use("mcp"), 11000).catch(() => null);
+      if (!mcp) { progressDone(false); return failMsg("This view can’t start the update (open the dashboard in the Claude app or claude.ai)."); }
+      try { await mcp.callTool(CCR, "fire_trigger", { trigger_id: SYNC_TASK }); }
+      catch (e) { progressDone(false);
+        const c = e && e.code, why = c === "needs_reauth" ? `Reconnect ${CCR} in claude.ai Settings → Connectors, then tap Refresh.`
+          : c === "server_not_connected" ? `Add ${CCR} in claude.ai Settings → Connectors, then tap Refresh.`
+          : c === "approval_required" || c === "not_in_manifest" || c === "consent_required" ? "It needs your OK to start the update: tap Refresh and choose Allow."
+          : c === "blocked_by_policy" ? "Your account doesn’t allow starting scheduled tasks from a page."
+          : "The update couldn’t be started" + (e && e.message ? ` (${String(e.message).slice(0, 80)})` : "") + ". Try again in a minute.";
+        return failMsg(why); }
+      store.set("pv_refresh", JSON.stringify({ before, t0 }));
+    }
+    // Wait for the job to save new numbers (it writes synced_at when done)
+    while (Date.now() - t0 < MAX) {
+      await sleep(15000);
+      let fresh = null; try { fresh = await withTimeout(readLatest(), 15000); } catch {}
+      if (fresh && synced(fresh) !== before && new Date(synced(fresh)).getTime() >= t0 - 60e3) {
+        store.set("pv_refresh", ""); progress(97, "Drawing… 97%"); await loadNames();
+        if ($("#app").hidden) start(fresh); else { S = fresh; render(); } progressDone(true);
+        toast(fresh.generated_at && new Date(fresh.generated_at).getTime() >= t0 - 60e3 ? "Refreshed: newest numbers loaded" : "Refreshed (Google had nothing newer)");
+        if (fresh.sync_note) say("info", [h("span", null, fresh.sync_note)]);
+        return; }
+    }
+    store.set("pv_refresh", ""); progressDone(false); failMsg("The update took longer than 22 minutes, so I stopped waiting. It may still finish; tap Refresh in a few minutes.");
+  } catch (e) { store.set("pv_refresh", ""); progressDone(false); failMsg("Something went wrong while waiting for the update."); }
+  finally { b.classList.remove("spin"); }
+}
+$("#refresh").addEventListener("click", () => fullRefresh());
 function start(s){ S = s; ["#loading", "#waiting"].forEach(q => { $(q).hidden = true; }); $("#waiting").replaceChildren(); $("#app").hidden = false; $("#tabs").hidden = false; fab.hidden = false;
   try { render(); } catch (e) { console.error(e); } try { showView(); } catch (e) { console.error(e); } }
 (async () => {
   const r = store.get("pv_range"); if (["7", "30", "90"].includes(r)) { RANGE = r; $("#range").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.r === r)); }
   let s0 = null; try { s0 = await fetchStats(); } catch { showWaiting(); return; }
   await loadNames(); start(s0);
+  try { const pend = JSON.parse(store.get("pv_refresh") || "null"); if (pend && Date.now() - pend.t0 < 22 * 60e3) fullRefresh(pend); else store.set("pv_refresh", ""); } catch {}
 })();
 })();
 </script>
