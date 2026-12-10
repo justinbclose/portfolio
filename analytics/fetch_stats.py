@@ -186,7 +186,7 @@ def pull():
     daily = run(c, prop, ["date", "newVsReturning"], ["activeUsers", "sessions", "screenPageViews"], 90, 1000)
     apps = run(c, prop, ["date", "sessionCampaignName", "sessionMedium", "sessionSource"], U, 90, 2000)
     apps = [r for r in apps if r["sessionMedium"] == "job_app"]
-    recent = run(c, prop, ["dateHour", "city", "region", "countryId", "sessionSource", "sessionMedium", "sessionCampaignName", "deviceCategory"], ["sessions", "userEngagementDuration"], 4, 200)
+    recent = run(c, prop, ["dateHour", "city", "region", "countryId", "sessionSource", "sessionMedium", "sessionCampaignName", "deviceCategory"], ["sessions", "userEngagementDuration"], 30, 1000)  # 30 days so the dashboard can match visits to emails you sent
     return ranges, daily, apps, recent, app_detail(c, prop)
 
 # ---------- sample data (for testing) ----------
