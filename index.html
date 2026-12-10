@@ -102,6 +102,23 @@ h2{font:700 20px/26px var(--sans);letter-spacing:-.01em}
 .via{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
 .via .micro{margin:0}
 .vrow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.emails{padding:4px 16px}
+.em-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;overscroll-behavior-x:contain}
+.em-rail::-webkit-scrollbar{display:none}
+.em-col{flex:0 0 calc(100% - 28px);scroll-snap-align:start;box-sizing:border-box;margin:0}
+.em-rail .em-col:only-child{flex-basis:100%}
+.em-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.em-dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .18s,width .18s}
+.em-dots i.on{background:var(--text);width:16px;border-radius:3px}
+.em{padding:12px 0;border-bottom:1px solid var(--line)}
+.em:last-child{border-bottom:0}
+.em-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.em-h > b{font-size:16px;font-weight:600}
+.em-m{font-size:13px;color:var(--muted);margin-top:2px}
+.em-l{display:block;font-size:13.5px;margin-top:6px;color:var(--muted)}
+.em-l.on{color:var(--text);font-weight:600}
+.em-why{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:17px;margin-top:2px}
+.em-note{margin:8px 2px 0;text-transform:none;letter-spacing:0}
 .vdoc{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font:600 12.5px/1 var(--sans);white-space:nowrap;
   background:color-mix(in srgb,var(--dc) var(--tint),transparent);border:1px solid color-mix(in srgb,var(--dc) 45%,transparent)}
 .vdoc svg{width:14px;height:14px;color:var(--dc);flex:none}
@@ -244,6 +261,10 @@ h2{font:700 20px/26px var(--sans);letter-spacing:-.01em}
     <section class="view" id="v-receipts" aria-label="Receipts">
       <div class="sum" id="summary"></div>
       <div class="sec">
+        <div class="sec-h"><h2 id="h-emails">Emails you sent</h2><span class="micro" id="emails-sum"></span></div>
+        <div class="stack" id="emails"></div>
+      </div>
+      <div class="sec">
         <div class="sec-h"><h2 id="h-receipts">Your application links</h2><span class="micro">Last 90 days</span></div>
         <div class="stack" id="receipts"></div>
       </div>
@@ -297,7 +318,7 @@ h2{font:700 20px/26px var(--sans);letter-spacing:-.01em}
 <div class="pop" id="pop" role="dialog" aria-label="Make a tracked link">
   <p class="micro">New application link</p>
   <form id="appform"><input id="appco" placeholder="Company name" aria-label="Company name" autocomplete="off">
-    <select id="appsrc" aria-label="Where the link will go"><option value="email">In an email</option><option value="resume">On a resume</option><option value="cover_letter">In a cover letter</option><option value="linkedin">In a LinkedIn message</option><option value="application_form">In an application form</option></select>
+    <select id="appsrc" aria-label="Where the link will go"><option value="email">In a first email</option><option value="follow_up">In a follow-up email</option><option value="resume">On a resume</option><option value="cover_letter">In a cover letter</option><option value="linkedin">In a LinkedIn message</option><option value="application_form">In an application form</option></select>
     <button class="btn primary sm" type="submit">Copy</button></form>
   <p class="micro">Other links</p>
   <button class="opt" type="button" data-ref="li">LinkedIn profile <span>?ref=li</span></button>
@@ -342,7 +363,7 @@ function saveSent(change){ // one write at a time; re-read first so the sync's a
   sentBusy = sentBusy.then(async () => { const db = await getDB(); if (!db) return;
     const cur = (await fetchSent(db)) || { links: {}, hidden: {} }; cur.links = cur.links || {}; cur.hidden = cur.hidden || {};
     change(cur); cur.updated_at = new Date().toISOString();
-    try { await db.doc("stats/sent").set(cur); if (S) { S.sent = cur; renderSummary(renderReceipts()); } } catch (e) { console.error(e); toast("Couldn’t save that"); } });
+    try { await db.doc("stats/sent").set(cur); if (S) { S.sent = cur; const l = renderReceipts(); renderSummary(l); renderEmails(l); } } catch (e) { console.error(e); toast("Couldn’t save that"); } });
   return sentBusy; }
 function logSent(code, company, where){ saveSent(cur => { const o = cur.links[code] || { company, where: [], sentAt: new Date().toISOString(), source: "Dashboard" };
   if (!o.where.includes(where)) o.where.push(where); if (!o.company) o.company = company; cur.links[code] = o; delete cur.hidden[code]; }); }
@@ -360,7 +381,8 @@ const REACH = { view_highlights: "Highlights", view_about: "About", view_experie
 // Where an application link was clicked (utm_source). "application" = older ?ref=app- links that don't say which document.
 const DOC = { resume: ["Resume", "your resume", "#A8861B", "i-doc"], cover_letter: ["Cover letter", "your cover letter", "#8D9765", "i-doc"],
   email: ["Email", "your email", "#2E7D8C", "i-mail"], linkedin: ["LinkedIn", "a LinkedIn message", "#2F6FE0", "i-chat"],
-  application_form: ["Application form", "an application form", "#C9733A", "i-doc"], application: ["Older link", "an older link", "#66727D", "i-link"] };
+  application_form: ["Application form", "an application form", "#C9733A", "i-doc"], application: ["Older link", "an older link", "#66727D", "i-link"],
+  follow_up: ["Follow-up email", "your follow-up email", "#1F5F6B", "i-mail"] };
 const docOf = src => DOC[(src || "").toLowerCase()] || [src || "Unknown", src || "an unknown place", "#66727D", "i-link"];
 const appLink = (code, src) => SITE + "?utm_source=" + encodeURIComponent(src) + "&utm_medium=job_app&utm_campaign=" + encodeURIComponent(code);
 const DOC_ICONS = { "i-doc": "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6", "i-mail": "M3 6h18v12H3zM3 7l9 6 9-6", "i-chat": "M4 5h16v11H9l-5 4z", "i-link": "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" };
@@ -467,7 +489,7 @@ function renderReceipts(){
       scanNote,
       nudge ? h("div", { class: "nudge" }, h("p", null, nudge), h("button", { class: "btn sm", type: "button", "data-copy": r.k }, "Copy link")) : null));
   });
-  el.querySelectorAll("button[data-copy]").forEach(b => b.addEventListener("click", () => copyLink(appLink(b.dataset.copy, "email"), appName(b.dataset.copy) + " follow-up email")));
+  el.querySelectorAll("button[data-copy]").forEach(b => b.addEventListener("click", () => { copyLink(appLink(b.dataset.copy, "follow_up"), appName(b.dataset.copy) + " follow-up email"); logSent(b.dataset.copy, appName(b.dataset.copy), "Follow-up email"); }));
   el.querySelectorAll("button[data-hide]").forEach(b => b.addEventListener("click", () => { saveSent(cur => { cur.hidden[b.dataset.hide] = true; }); toast("Removed from your sent list"); }));
   return list;
 }
@@ -488,6 +510,92 @@ function viaBlock(r){
         h("div", { class: "vtxt" }, h("b", null, line), booked ? h("span", { class: "vbk" }, " · ★ Booked a call") : null,
           h("span", { class: "vsaw" }, saw.length ? "Looked at " + saw.join(", ") : isReal(ev, v.engSec) ? "Read the top of the page" : "Quick check, likely email security")));
     }));
+}
+// --- Matching visits that didn't come through the email link (LinkedIn, typed address, Google) to an email you sent ---
+// GA reports dateHour in the property's time zone (Pacific). Convert it to a real moment in time.
+const ptDate = dh => { const y = +dh.slice(0, 4), m = +dh.slice(4, 6) - 1, d = +dh.slice(6, 8), hr = +dh.slice(8, 10) || 0;
+  const guess = new Date(Date.UTC(y, m, d, hr + 8)); // PST
+  let off = 8; try { off = /GMT-7/.test(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", timeZoneName: "shortOffset" }).format(guess)) ? 7 : 8; } catch {}
+  return new Date(Date.UTC(y, m, d, hr + off)); };
+// Data-center towns: visits from here are servers (email security, link checkers), never a person reading.
+const DC_TOWNS = new Set(["moses lake", "quincy", "des moines", "west des moines", "ashburn", "boardman", "council bluffs", "the dalles", "prineville", "forest city", "lenoir", "moncks corner", "pryor", "altoona", "los lunas", "papillion", "mayes county", "(not set)", ""]);
+const HOME_TOWNS = new Set(["san diego", "la jolla"]); // Justin's own city: his visits on other devices would look like a match, so never count these
+const howCame = r => { const s = (r.sessionSource || "").toLowerCase(), m = (r.sessionMedium || "").toLowerCase();
+  if (s.includes("linkedin")) return "your LinkedIn";
+  if (s === "google" || s === "bing" || m === "organic") return "a Google search";
+  if (s === "(direct)" || m === "(none)") return "your web address (typed, pasted or a link that dropped its tag)";
+  return s || "another site"; };
+function emailMatches(emails){
+  // Only visits where someone actually spent time; phones in Los Angeles are skipped because San Diego phone networks often show up as LA
+  const visits = (S.recent || []).filter(r => (r.sessionMedium || "").toLowerCase() !== "job_app" && (r.userEngagementDuration || 0) > 0
+    && !DC_TOWNS.has((r.city || "").toLowerCase()) && !HOME_TOWNS.has((r.city || "").toLowerCase()) && (r.countryId || "US") === "US"
+    && !((r.city || "").toLowerCase() === "los angeles" && r.deviceCategory === "mobile"));
+  const inArea = (r, a) => { if (!a) return false; const c = (r.city || "").toLowerCase(), st = (r.region || "").toLowerCase();
+    return (a.cities || []).some(x => x.toLowerCase() === c) || (a.states || []).some(x => x.toLowerCase() === st); };
+  // For each delivered email, visits from the company's area within 3 days after it was sent
+  const cand = new Map(); // visit index -> set of companies it could belong to
+  const areas = (S.sent && S.sent.areas) || {}; // where each company is based, kept in the private data store
+  const per = emails.map(e => { const area = e.area || areas[e.code]; if (!area || !e.sentAt) return []; const t0 = new Date(e.sentAt).getTime();
+    // a visit counts if its hour overlaps or follows the send time, up to 3 days later
+    return visits.map((r, i) => ({ r, i, t: ptDate(r.dateHour) })).filter(x => x.t.getTime() + 3600e3 > t0 && x.t.getTime() - t0 < 72 * 3600e3 && inArea(x.r, area)); });
+  per.forEach((list, ei) => list.forEach(x => { const s0 = cand.get(x.i) || new Set(); s0.add(emails[ei].code); cand.set(x.i, s0); }));
+  return per.map((list, ei) => { const mine = list.filter(x => cand.get(x.i).size === 1); // a visit that fits two different companies is not counted for either
+    const sec = mine.reduce((a, x) => a + (x.r.userEngagementDuration || 0), 0), vis = mine.reduce((a, x) => a + (x.r.sessions || 0), 0);
+    if (!mine.length || sec < 20) return null; // under 20 seconds in total isn't enough to call it a real look
+    const first = mine.reduce((a, x) => x.t < a.t ? x : a), hrs = Math.max(0, Math.round((first.t - new Date(emails[ei].sentAt)) / 3600e3));
+    const ways = [...new Set(mine.map(x => howCame(x.r)))], where = place(first.r.city, first.r.region, first.r.countryId);
+    const last = mine.reduce((a, x) => x.t > a.t ? x : a);
+    return { sec, vis, ways, where, first: first.t, last: last.t, after: hrs < 1 ? "within the hour" : hrs < 48 ? `${hrs} hour${hrs === 1 ? "" : "s"} after you sent it` : `${Math.round(hrs / 24)} days after you sent it` }; });
+}
+// Every email you sent with your portfolio link: did it get delivered, did they reply, and did anyone open the link from it.
+// (Opening the email itself can't be tracked; only the portfolio link inside it.)
+const EM_ST = { bounced: ["✕", "Bounced", "var(--bad, #C23B3B)"], replied: ["↩", "Replied", "var(--good)"], delivered: ["✓", "Delivered", "var(--sage)"], checking: ["…", "Checking", "var(--muted)"] };
+let emShowAll = false;
+function renderEmails(list){
+  const el = $("#emails"); if (!el) return; el.replaceChildren();
+  const emails = ((S.sent && S.sent.emails) || []).filter(e => e.status !== "bounced").slice().sort((a, b) => (b.sentAt || "").localeCompare(a.sentAt || ""));
+  const sent = (S.sent && S.sent.links) || {}, alias = {}; Object.entries(sent).forEach(([k, v]) => (v.also || []).forEach(a => { alias[a] = k; }));
+  const byCode = {}; (list || []).forEach(r => { byCode[r.k] = r; });
+  const sumEl = $("#emails-sum");
+  if (!emails.length) { if (sumEl) sumEl.textContent = ""; el.append(h("div", { class: "card" }, empty("No delivered emails yet", "Emails you send with your portfolio link show up here once they're delivered: whether they replied, and how many seconds they spent on your portfolio from that email."))); return; }
+  const n = s => emails.filter(e => e.status === s).length;
+  if (sumEl) sumEl.textContent = [`${emails.length} delivered`, n("replied") ? `${n("replied")} replied` : null].filter(Boolean).join(" · ");
+  const matches = emailMatches(emails), mOf = new Map(emails.map((e, i) => [e, matches[i]]));
+  // Swipe sideways through the emails, 6 per column; the next column peeks in from the right
+  const PER = 6, cols = [];
+  for (let i = 0; i < emails.length; i += PER) cols.push(emails.slice(i, i + PER));
+  const rail = h("div", { class: "em-rail", tabindex: "0", "aria-label": "Emails you sent, swipe for more" });
+  cols.forEach((group, ci) => { const card = h("div", { class: "card emails em-col", "aria-label": `Emails ${ci * PER + 1} to ${ci * PER + group.length} of ${emails.length}` });
+  group.forEach(e => {
+    const st = EM_ST[e.status] || EM_ST.checking, r = byCode[alias[e.code] || e.code];
+    const srcs = [e.src || "email"];
+    const v = r ? r.via.filter(x => srcs.includes(x.src)) : [];
+    const vis = v.reduce((a, x) => a + (x.sessions || 0), 0), sec = v.reduce((a, x) => a + (x.engSec || 0), 0);
+    const evs = {}; v.forEach(x => Object.entries(x.events || {}).forEach(([k, c]) => { evs[k] = (evs[k] || 0) + c; }));
+    let link;
+    const secTxt = t => { t = Math.round(t || 0); return t < 60 ? `${t} second${t === 1 ? "" : "s"}` : `${Math.floor(t / 60)} min ${t % 60} sec`; };
+    const mt = mOf.get(e);
+    if (!vis && mt) link = h("span", { class: "em-l on" }, `Portfolio viewed ${secTxt(mt.sec)} · ${mt.vis} visit${mt.vis === 1 ? "" : "s"}`,
+      h("span", { class: "em-why" }, (() => { const tm = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), hr = d => d.toLocaleTimeString("en-US", { hour: "numeric" });
+        const sentT = new Date(e.sentAt), span = +mt.first === +mt.last ? `${dayWord(mt.first)} in the ${hr(mt.first)} hour` : `${dayWord(mt.first)} between ${hr(mt.first)} and ${hr(new Date(+mt.last + 3600e3))}`;
+        return `Timing: you sent it ${dayWord(sentT)} at ${tm(sentT)}; someone in ${mt.where} visited ${span} (${mt.after}), coming from ${mt.ways.join(" and ")}` +
+          (e.repliedAt ? `; they replied ${dayWord(new Date(e.repliedAt))} at ${tm(new Date(e.repliedAt))}` : "") + ". Not through the email link, but very likely them."; })()));
+    else if (!vis) link = h("span", { class: "em-l" }, "Portfolio link not opened yet");
+    else if (isReal(evs, sec)) link = h("span", { class: "em-l on" }, `Portfolio viewed ${secTxt(sec)} · ${vis} visit${vis === 1 ? "" : "s"}`);
+    else link = h("span", { class: "em-l" }, `◌ Viewed ${secTxt(sec)} · ${vis} quick click${vis === 1 ? "" : "s"}, likely their email security`);
+    const when = e.sentAt ? new Date(e.sentAt) : null;
+    card.append(h("div", { class: "em" },
+      h("div", { class: "em-h" }, h("b", null, e.name || "Someone"), h("span", { class: "st", style: `--cc:${st[2]}` }, h("b", null, st[0]), st[1] + (e.status === "replied" && e.repliedAt ? " " + dayWord(new Date(e.repliedAt)) : ""))),
+      h("div", { class: "em-m" }, [(sent[alias[e.code] || e.code] || {}).company || e.company || appName(e.code), e.src === "follow_up" ? "Follow-up" : null, when ? `Sent ${dayWord(when)}` : null].filter(Boolean).join(" · ")),
+      link));
+  });
+  rail.append(card); });
+  el.append(rail);
+  if (cols.length > 1) { const dots = h("div", { class: "em-dots", "aria-hidden": "true" }, cols.map((_, i) => h("i", { class: i ? "" : "on" })));
+    rail.addEventListener("scroll", () => { const w = rail.firstChild.getBoundingClientRect().width + 12, i = Math.round(rail.scrollLeft / w);
+      dots.querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i)); }, { passive: true });
+    el.append(dots); }
+  el.append(h("p", { class: "micro em-note" }, "Delivered emails only. Seconds viewed counts the link in that email, plus visits from the company’s area in the 3 days after you sent it that came another way (LinkedIn, typed address, Google) and added up to 20+ seconds. Server towns, San Diego (your own city), phones showing as Los Angeles, and visits that could fit two companies are never counted. Opening the email itself can’t be tracked."));
 }
 function renderSummary(list){
   const opened = list.filter(r => r.opened).length, total = list.length, booked = list.filter(r => r.booked).length, hot = list.filter(r => r.hot && !r.booked).length;
@@ -603,7 +711,7 @@ function render(){
   const fails = [];
   const safe = (name, fn) => { try { return fn(); } catch (e) { fails.push(name); console.error(name, e); } };
   const list = safe("receipts", renderReceipts) || [];
-  safe("summary", () => renderSummary(list)); safe("latest", renderLatest); safe("traffic", renderTraffic); safe("content", renderContent);
+  safe("summary", () => renderSummary(list)); safe("emails", () => renderEmails(list)); safe("latest", renderLatest); safe("traffic", renderTraffic); safe("content", renderContent);
   if (fails.length) say("err", [h("span", null, h("b", null, "Part of the page didn’t draw. "), `Sections: ${fails.join(", ")}. The rest is up to date. Tap Refresh to try again.`)]);
 }
 
