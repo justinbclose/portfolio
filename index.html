@@ -531,7 +531,7 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
     <a class="mark" href="#home" aria-label="Justin Close, back to top">JC<span class="dot"></span></a>
     <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
     <nav id="links" aria-label="Sections">
-      <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#photos">Photos</a>
+      <a href="#experience">Experience</a><a href="#work">Work</a><a href="#about">About</a><a href="#photos">Photos</a>
       <a class="tm" href="#contact"><span class="ico"><svg><use href="#arr"/></svg></span>Let’s talk</a>
     </nav>
   </div>
@@ -568,20 +568,10 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
   </div>
 </section>
 
-<section class="sec" id="work">
-  <div class="wrap">
-    <div class="chapter wchap"><span class="big" aria-hidden="true">01</span><span class="label">01 — Selected work</span><h2>The work</h2></div>
-    <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
-    <div class="exhibits" id="exhibits"></div>
-    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
-  </div>
-</section>
-
-<svg class="wave" data-wave="4" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-
+<svg class="wave" data-wave="6" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
 <section class="deep sec" id="experience" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
-    <div class="chapter" style="text-align:center"><span class="label">02 — Experience</span><h2>Where I’ve worked</h2></div>
+    <div class="chapter" style="text-align:center"><span class="label">01 — Experience</span><h2>Where I’ve worked</h2></div>
     <div class="trail" id="trail">
       <svg class="path" aria-hidden="true" preserveAspectRatio="none"><path id="trail-path"/></svg>
       <div class="job now reveal"><span class="node"></span><p class="when">JAN 2026 — NOW</p><h3>La Jolla Beach &amp; Tennis Club</h3><p class="title">Sales &amp; Marketing Coordinator</p><p class="place">La Jolla, CA</p><p class="desc">Digital marketing for a private club, a hotel and a Forbes-recognized restaurant. Led the CRM switch from Revinate to Ascent360, manage three property websites, grew social 39% (111K → 154K followers), and build the board’s quarterly decks.</p></div>
@@ -595,6 +585,15 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
   </div>
 </section>
 <svg class="wave" data-wave="7" data-fill="#f5f5ef" data-bg="#2f3524" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="chapter wchap"><span class="big" aria-hidden="true">02</span><span class="label">02 — Selected work</span><h2>The work</h2></div>
+    <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
+    <div class="exhibits" id="exhibits"></div>
+    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
+  </div>
+</section>
+
 <section class="sec" id="about" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
     <div class="about-grid">
@@ -629,7 +628,8 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
 </section>
 
 
-<svg class="wave" data-wave="6" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+<svg class="wave" data-wave="4" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+
 <section class="deep sec photos" id="photos" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
     <div class="chapter"><span class="big" aria-hidden="true">04</span><span class="label">04 — Photography &amp; drone</span><h2>Behind the lens</h2></div>
@@ -890,7 +890,7 @@ function drawTrail(){ const L = +tp.dataset.len || 0; if(reduce){ tp.style.strok
 buildTrail(); addEventListener("load", buildTrail); addEventListener("resize", buildTrail);
 
 /* ---- nav state ---- */
-const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["work","experience","about","photos","reels"].map(id => document.getElementById(id));
+const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["experience","work","about","photos","reels"].map(id => document.getElementById(id));
 let ticking = false;
 addEventListener("scroll", () => { if(ticking) return; ticking = true; requestAnimationFrame(() => {
   nav.classList.toggle("solid", scrollY > innerHeight*.75);
