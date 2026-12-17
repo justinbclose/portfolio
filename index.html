@@ -114,6 +114,7 @@ h1,h2,h3,p,figure{margin:0}
 
 /* ---------- Sections ---------- */
 section{scroll-margin-top:70px}
+#work{scroll-margin-top:56px}
 .sec{padding:clamp(72px,9vw,140px) 0}
 .chapter{position:relative;margin-bottom:clamp(40px,5vw,72px)}
 .chapter .big{position:absolute;right:-.02em;top:50%;transform:translateY(-58%);font:400 clamp(140px,22vw,320px)/1 var(--display);color:transparent;-webkit-text-stroke:1px var(--line);z-index:0;pointer-events:none;user-select:none}
@@ -206,27 +207,38 @@ section{scroll-margin-top:70px}
 .chip[aria-pressed="true"]{color:var(--sage-ink);background:var(--mat-2);font-weight:600}
 .chip[aria-pressed="true"]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .chip .c{font:500 11px var(--mono);color:var(--muted)}
-/* category navigator */
-.wprompt{text-align:center;font:500 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:clamp(8px,2vw,24px) 0 18px}
-.wnav{position:static;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.4vw,18px);overflow:visible;padding:0;margin:0 0 clamp(48px,6vw,80px);background:none}
-.wcard{height:auto;min-height:200px;border-radius:22px;padding:22px 20px 20px;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;background:var(--mat);position:relative;transition:background .3s,color .3s,transform .3s var(--ease),box-shadow .3s}
-.wcard:hover{transform:translateY(-4px);box-shadow:var(--lift);background:var(--mat-2)}
-.wcard[aria-pressed="true"]::before{display:none}
-.wcard .wc-k{font:500 11px var(--mono);letter-spacing:.2em;color:var(--muted)}
-.wcard .wc-t{font:400 clamp(26px,2.4vw,34px)/1.05 var(--display);letter-spacing:.05em;text-transform:uppercase;margin-top:6px}
-.wcard .wc-n{font:500 11.5px var(--mono);color:var(--sage-ink)}
-.wcard ul{list-style:none;margin:10px 0 34px;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px;font:400 13.5px/1.35 var(--body);color:var(--muted)}
-.wcard .wc-go{position:absolute;right:16px;bottom:16px;width:34px;height:34px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;transition:transform .3s var(--ease),background .3s}
-.wcard .wc-go svg{width:14px;height:14px}
-.wcard[aria-pressed="true"]{background:var(--deep);color:var(--on-deep);font-weight:400}
-.wcard[aria-pressed="true"] .wc-k,.wcard[aria-pressed="true"] ul{color:var(--on-deep-muted)}
-.wcard[aria-pressed="true"] .wc-n{color:var(--gold)}
-.wcard[aria-pressed="true"] ul{border-color:rgba(245,245,239,.18)}
-.wcard[aria-pressed="true"] .wc-go{background:var(--gold);border-color:var(--gold);color:var(--deep);transform:rotate(90deg)}
-.wnext-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:clamp(56px,7vw,96px)}
-@media (max-width:1000px){.wnav{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:721px) and (max-width:1199px){.wnav{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:720px){.wnav{grid-template-columns:1fr 1fr}.wcard{min-height:0}.wcard ul{display:none}.wcard{padding-bottom:58px}}
+/* category switcher: one compact pill row that sticks under the header while you're in Work */
+#work{padding-top:clamp(28px,3.5vw,52px)}
+.wchap{margin-bottom:clamp(14px,2vw,24px)}
+.wchap h2{font-size:clamp(34px,4.4vw,60px)}
+.wchap .big{font-size:clamp(110px,15vw,220px);top:40%}
+.wbar{position:sticky;top:var(--navh,68px);z-index:20;margin:0 calc(var(--gut,0px) * -1) clamp(22px,3vw,40px);padding:10px var(--gut,0px);background:var(--cream)}
+.wbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .2s}
+.wbar.stuck::after{opacity:1}
+.wnav{position:static;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0;margin:0;background:none}
+.wnav::-webkit-scrollbar{display:none}
+.wpill{flex:none;scroll-snap-align:center;height:46px;padding:0 18px 0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 15px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:background .2s,color .2s,border-color .2s}
+.wpill .k{font:500 10.5px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.wpill .n{font:500 11px var(--mono);color:var(--sage-ink);background:var(--mat);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+.wpill:hover{border-color:var(--ink)}
+.wpill[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--on-deep);font-weight:500}
+.wpill[aria-pressed="true"]::before{display:none}
+.wpill[aria-pressed="true"] .k{color:var(--on-deep-muted)}
+.wpill[aria-pressed="true"] .n{background:var(--gold);color:var(--deep)}
+.wnext-row{display:flex;justify-content:center;margin-top:clamp(36px,5vw,64px)}
+/* phones: say what the piece is, and its result, before showing it */
+.ex-top{display:none}
+@media (max-width:720px){
+  .exhibit .ex-top{display:block;grid-column:1/-1;order:-1;margin-bottom:14px}
+  .ex-top h3{font:400 24px/1.15 var(--display);letter-spacing:.05em;text-transform:uppercase;margin:6px 0 6px}
+  .ex-top .ex-res{font-size:14.5px;color:var(--muted)}.ex-top .ex-res b{color:var(--sage-ink)}
+  .exhibit .ex-d{display:none}
+}
+@media (max-width:720px){
+  .wnav{justify-content:flex-start;padding-right:34px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  .wpill{height:44px;font-size:14.5px;padding:0 14px 0 13px}.wpill .k{display:none}
+  .wchap .big{font-size:96px;opacity:.6;top:30%}
+}
 .exhibits{display:flex;flex-direction:column;gap:clamp(64px,8vw,120px)}
 .exhibit{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(24px,3vw,48px);align-items:center;transition:transform .9s var(--ease),opacity .9s var(--ease)}
 .exhibit.hide{display:none}
@@ -488,7 +500,10 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
 .chrome-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#e9e1d2;font:500 11px/1 "Azeret Mono",monospace;letter-spacing:.06em;color:#6b6656}
 .chrome-bar i{width:10px;height:10px;border-radius:50%;background:#d6cdbb}.chrome-bar i:first-child{background:#e2614a}
 .chrome-bar span{margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.demo iframe{display:block;width:100%;height:min(76svh,760px);min-height:520px;border:0;background:#f3ece0}
+.demo iframe{display:block;width:100%;height:min(66svh,640px);min-height:480px;border:0;background:#f3ece0}
+.demo-poster{display:none;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.demo-poster img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:0 0}
+.demo-poster .tm{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;box-shadow:0 10px 24px rgba(35,38,28,.35)}
 .demo-cta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
 .demo-ov{position:fixed;inset:0;z-index:2000;background:#1d2116;display:none;flex-direction:column;padding:12px;gap:10px}
 .demo-ov.open{display:flex}
@@ -497,9 +512,9 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
 @media (min-width:1001px){
   .exhibit.wide:has(.demo) .mat{grid-column:1/-1}
   .exhibit.wide:has(.demo) .wall{grid-column:1/-1;display:grid;grid-template-columns:5fr 7fr;gap:clamp(20px,4vw,64px);margin-top:28px}
-  .demo iframe{height:min(calc(var(--fit) - 90px),760px)}
+  .demo iframe{height:min(calc(var(--fit) - 170px),640px)}
 }
-@media (max-width:720px){.demo iframe{height:640px;min-height:0}.chrome-bar span{font-size:9.5px}}
+@media (max-width:760px){.demo iframe,.demo-cta{display:none}.demo-poster{display:block}.chrome-bar span{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -516,7 +531,7 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
     <a class="mark" href="#home" aria-label="Justin Close, back to top">JC<span class="dot"></span></a>
     <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
     <nav id="links" aria-label="Sections">
-      <a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#photos">Photos</a>
+      <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#photos">Photos</a>
       <a class="tm" href="#contact"><span class="ico"><svg><use href="#arr"/></svg></span>Let’s talk</a>
     </nav>
   </div>
@@ -553,11 +568,38 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
   </div>
 </section>
 
-<section class="sec" id="about" style="padding-top:clamp(24px,3vw,48px)">
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="chapter wchap"><span class="big" aria-hidden="true">01</span><span class="label">01 — Selected work</span><h2>The work</h2></div>
+    <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
+    <div class="exhibits" id="exhibits"></div>
+    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
+  </div>
+</section>
+
+<svg class="wave" data-wave="4" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<section class="deep sec" id="experience" style="padding-top:clamp(40px,5vw,72px)">
+  <div class="wrap">
+    <div class="chapter" style="text-align:center"><span class="label">02 — Experience</span><h2>Where I’ve worked</h2></div>
+    <div class="trail" id="trail">
+      <svg class="path" aria-hidden="true" preserveAspectRatio="none"><path id="trail-path"/></svg>
+      <div class="job now reveal"><span class="node"></span><p class="when">JAN 2026 — NOW</p><h3>La Jolla Beach &amp; Tennis Club</h3><p class="title">Sales &amp; Marketing Coordinator</p><p class="place">La Jolla, CA</p><p class="desc">Digital marketing for a private club, a hotel and a Forbes-recognized restaurant. Led the CRM switch from Revinate to Ascent360, manage three property websites, grew social 39% (111K → 154K followers), and build the board’s quarterly decks.</p></div>
+      <div class="job reveal"><span class="node"></span><p class="when">JUN — DEC 2025</p><h3>Wine to Water</h3><p class="title">E-commerce Marketing Intern</p><p class="place">Remote · Boone, NC</p><p class="desc">Found about $10,000 in unused grant funding in GA4, led an email platform migration and built automated donor flows.</p></div>
+      <div class="job reveal"><span class="node"></span><p class="when">JUN — DEC 2025</p><h3>La Jolla Beach &amp; Tennis Club</h3><p class="title">Reservation Sales Agent</p><p class="place">La Jolla, CA</p><p class="desc">High-volume reservations and guest communications across multiple properties, then promoted onto the marketing team.</p></div>
+      <div class="job reveal"><span class="node"></span><p class="when">2022 — 2023</p><h3>Deer Valley Resort</h3><p class="title">Guest Service Agent</p><p class="place">Park City, UT</p><p class="desc">Two seasons front-of-house at an ultra-luxury ski resort, with guests through peak season.</p></div>
+      <div class="job reveal"><span class="node"></span><p class="when">2022</p><h3>Tourmaline Services</h3><p class="title">Co-Founder &amp; Marketing Manager</p><p class="place">St. George, UT</p><p class="desc">Co-founded and later sold a service business. Built the brand, website and all the marketing from nothing.</p></div>
+      <div class="job reveal"><span class="node"></span><p class="when">2021 — NOW</p><h3>J&amp;K Property Management</h3><p class="title">Founder &amp; Property Manager</p><p class="place">St. George, UT</p><p class="desc">Run a property management company at 95% occupancy: listings, marketing and the annual budget.</p></div>
+    </div>
+    <div class="edu"><p class="label">Education</p><p>Bachelor of Science, Marketing · Associate of Science, Business Administration · Utah Tech University</p></div>
+  </div>
+</section>
+<svg class="wave" data-wave="7" data-fill="#f5f5ef" data-bg="#2f3524" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+<section class="sec" id="about" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
     <div class="about-grid">
       <div class="about-text">
-        <div class="chapter"><span class="big" aria-hidden="true">01</span><span class="label">01 — About</span><h2>Ocean days,<br>mountain roots</h2></div>
+        <div class="chapter"><span class="big" aria-hidden="true">03</span><span class="label">03 — About</span><h2>Ocean days,<br>mountain roots</h2></div>
         <div class="about-cols">
         <p class="lead">I run digital strategy for three luxury brands in La Jolla, from the website and email to social, SEO and paid placements.</p>
         <p>Day to day that means planning campaigns, building eblasts and landing pages, managing vendors, and turning GA4 data into the reporting and audits for our Director of Sales and Marketing and the decks our board sees each quarter. I led our Revinate to Ascent360 CRM switch end to end, and I shoot and edit my own photo, video and drone content.</p>
@@ -588,34 +630,6 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
 
 
 <svg class="wave" data-wave="6" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-<section class="deep sec" id="experience" style="padding-top:clamp(40px,5vw,72px)">
-  <div class="wrap">
-    <div class="chapter" style="text-align:center"><span class="label">02 — Experience</span><h2>Where I’ve worked</h2></div>
-    <div class="trail" id="trail">
-      <svg class="path" aria-hidden="true" preserveAspectRatio="none"><path id="trail-path"/></svg>
-      <div class="job now reveal"><span class="node"></span><p class="when">JAN 2026 — NOW</p><h3>La Jolla Beach &amp; Tennis Club</h3><p class="title">Sales &amp; Marketing Coordinator</p><p class="place">La Jolla, CA</p><p class="desc">Digital marketing for a private club, a hotel and a Forbes-recognized restaurant. Led the CRM switch from Revinate to Ascent360, manage three property websites, grew social 39% (111K → 154K followers), and build the board’s quarterly decks.</p></div>
-      <div class="job reveal"><span class="node"></span><p class="when">JUN — DEC 2025</p><h3>Wine to Water</h3><p class="title">E-commerce Marketing Intern</p><p class="place">Remote · Boone, NC</p><p class="desc">Found about $10,000 in unused grant funding in GA4, led an email platform migration and built automated donor flows.</p></div>
-      <div class="job reveal"><span class="node"></span><p class="when">JUN — DEC 2025</p><h3>La Jolla Beach &amp; Tennis Club</h3><p class="title">Reservation Sales Agent</p><p class="place">La Jolla, CA</p><p class="desc">High-volume reservations and guest communications across multiple properties, then promoted onto the marketing team.</p></div>
-      <div class="job reveal"><span class="node"></span><p class="when">2022 — 2023</p><h3>Deer Valley Resort</h3><p class="title">Guest Service Agent</p><p class="place">Park City, UT</p><p class="desc">Two seasons front-of-house at an ultra-luxury ski resort, with guests through peak season.</p></div>
-      <div class="job reveal"><span class="node"></span><p class="when">2022</p><h3>Tourmaline Services</h3><p class="title">Co-Founder &amp; Marketing Manager</p><p class="place">St. George, UT</p><p class="desc">Co-founded and later sold a service business. Built the brand, website and all the marketing from nothing.</p></div>
-      <div class="job reveal"><span class="node"></span><p class="when">2021 — NOW</p><h3>J&amp;K Property Management</h3><p class="title">Founder &amp; Property Manager</p><p class="place">St. George, UT</p><p class="desc">Run a property management company at 95% occupancy: listings, marketing and the annual budget.</p></div>
-    </div>
-    <div class="edu"><p class="label">Education</p><p>Bachelor of Science, Marketing · Associate of Science, Business Administration · Utah Tech University</p></div>
-  </div>
-</section>
-<svg class="wave" data-wave="7" data-fill="#f5f5ef" data-bg="#2f3524" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-<section class="sec" id="work" style="padding-top:clamp(40px,5vw,80px)">
-  <div class="wrap">
-    <div class="chapter"><span class="big" aria-hidden="true">03</span><span class="label">03 — Selected work</span><h2>The work, in full</h2></div>
-    <p class="wprompt">Pick a category to see the work <span aria-hidden="true">↓</span></p>
-    <div class="chips wnav" id="chips" role="group" aria-label="Work categories"></div>
-    <div class="exhibits" id="exhibits"></div>
-    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button><button class="tm" type="button" onclick="scrollTo({top:document.getElementById('chips').getBoundingClientRect().top+scrollY-100,behavior:'smooth'})"><span class="ico"><svg style="transform:rotate(-90deg)"><use href="#arr"/></svg></span>All categories</button></div>
-  </div>
-</section>
-
-<svg class="wave" data-wave="4" data-fill="#2f3524" data-bg="#f5f5ef" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-
 <section class="deep sec photos" id="photos" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
     <div class="chapter"><span class="big" aria-hidden="true">04</span><span class="label">04 — Photography &amp; drone</span><h2>Behind the lens</h2></div>
@@ -771,7 +785,7 @@ $("#exhibits").innerHTML = WORK.map((w,i) => {
   } else if(w.kind==="email"){
     mat = phone(`<iframe src="${w.src}" title="${esc(w.title)}, full email" loading="lazy" tabindex="0"></iframe>`, "email") + `<p class="label scroll-hint">Scroll inside the phone to read it all</p>`;
   } else if(w.kind==="demo"){
-    mat = `<div class="demo"><div class="chrome"><div class="chrome-bar"><i></i><i></i><i></i><span>Seacliff Hub · interactive demo · fictional data</span></div><iframe src="${w.src}" title="Interactive demo: ${esc(w.title)}" loading="lazy"></iframe></div>
+    mat = `<div class="demo"><div class="chrome"><div class="chrome-bar"><i></i><i></i><i></i><span>Seacliff Hub · interactive demo · fictional data</span></div><iframe data-src="${w.src}" title="Interactive demo: ${esc(w.title)}" loading="lazy"></iframe><button class="demo-poster demo-expand" type="button" data-src="${w.src}" aria-label="Open the live demo full screen"><img src="img/hub-demo-poster.jpg" alt="The Seacliff marketing hub demo: Today page with KPI cards" width="1280" height="800" loading="lazy"><span class="tm solid">${tmIco("ext")}Open the live demo</span></button></div>
       <div class="demo-cta"><button class="tm demo-expand" type="button" data-src="${w.src}">${tmIco("ext")}Expand to full screen</button><a class="tm" href="${w.src}" target="_blank" rel="noopener">${tmIco("ext")}Open in a new tab</a><span class="label">Click around inside · try the Advisor tab</span></div></div>`;
   } else if(w.kind==="fan"){
     mat = `<div class="fan">${w.screens.map(([src,alt]) => phone(`<img src="${src}" alt="Instagram profile ${esc(alt)}" loading="lazy">`)).join("")}</div><p class="label" style="text-align:center">${w.screens.map(x=>esc(x[1])).join(" · ")}<br><span style="letter-spacing:.08em;text-transform:none">Scroll inside each phone</span></p>` + (w.growth ? `<div class="growth">${w.growth.map(([cls,txt,pct,lab,who]) => { const r = cls ? 52 : 44, c = (2*Math.PI*r).toFixed(1); return `<figure class="ring-chart ${cls}" data-pct="${pct}" style="--c:${c};--off:${c}"><div class="inner"><svg viewBox="0 0 ${2*r+12} ${2*r+12}" aria-hidden="true"><circle class="track" cx="${r+6}" cy="${r+6}" r="${r}"/><circle class="bar" cx="${r+6}" cy="${r+6}" r="${r}"/></svg><span class="v" data-to="${pct}">${txt}</span></div><p><b>${esc(who)}</b>${esc(lab)}</p></figure>`; }).join("")}</div>` : "");
@@ -779,11 +793,11 @@ $("#exhibits").innerHTML = WORK.map((w,i) => {
   const cls = w.shape==="tall" ? "tall" : "wide";
   const ran = w.ran ? `<div><dt>${esc(w.ran[0])}</dt><dd>${esc(w.ran[1])}</dd></div>` : "";
   const links = w.links.length ? `<div class="links">${w.links.map(([t,h]) => `<a class="tm" href="${h}">${tmIco("ext")}${esc(t)}</a>`).join("")}</div>` : "";
-  const head = `<svg class="tick" aria-hidden="true"><use href="#tick"/></svg><p class="label">${String(i+1).padStart(2,"0")} · ${w.cats.map(c=>LABELS[c]).join(" · ")}</p><h3 style="margin-top:8px">${esc(w.title)}</h3><p class="summary">${esc(w.summary)}</p>`;
+  const head = `<svg class="tick ex-d" aria-hidden="true"><use href="#tick"/></svg><p class="label ex-d">${String(i+1).padStart(2,"0")} · ${w.cats.map(c=>LABELS[c]).join(" · ")}</p><h3 class="ex-d" style="margin-top:8px">${esc(w.title)}</h3><p class="summary">${esc(w.summary)}</p>`;
   const list = `<dl><div><dt>Client</dt><dd>${esc(w.client)}</dd></div>${ran}<div><dt>Role</dt><dd>${esc(w.role)}</dd></div><div><dt>Result</dt><dd>${w.result}</dd></div></dl>
     <details><summary><span class="plus" aria-hidden="true">+</span>How I made it</summary><ul>${w.did.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details>${links}`;
   const wall = w.shape==="wide" ? `<div class="wall"><div>${head}</div><div>${list}</div></div>` : `<div class="wall">${head}${list}</div>`;
-  return `<article class="exhibit ${cls} reveal" data-cats="${w.cats.join(" ")}" aria-label="${esc(w.title)}"><div class="mat">${mat}</div>${wall}</article>`;
+  return `<article class="exhibit ${cls} reveal" data-cats="${w.cats.join(" ")}" aria-label="${esc(w.title)}"><div class="ex-top"><p class="label">${String(i+1).padStart(2,"0")} · ${w.cats.map(c=>LABELS[c]).join(" · ")}</p><h3>${esc(w.title)}</h3><p class="ex-res">${w.result}</p></div><div class="mat">${mat}</div>${wall}</article>`;
 }).join("");
 
 /* alternate tall exhibits left/right across whatever is visible */
@@ -793,18 +807,22 @@ layoutExhibits();
 /* category navigator: big cards, one category shown at a time */
 const ORDER = ["data","email","social","print","web","brand"];
 const CATS = ORDER.filter(k => WORK.some(w => w.cats.includes(k)));
-$("#chips").innerHTML = CATS.map((k,i) => { const items = WORK.filter(w => w.cats.includes(k));
-  return `<button class="chip wcard" type="button" data-f="${k}" aria-pressed="false" aria-controls="exhibits"><span class="wc-k">${String(i+1).padStart(2,"0")}</span><span class="wc-t">${LABELS[k]}</span><span class="wc-n">${items.length} ${items.length>1?"pieces":"piece"}</span><ul>${items.map(w=>`<li>${esc(w.title)}</li>`).join("")}</ul><span class="wc-go" aria-hidden="true"><svg><use href="#arr"/></svg></span></button>`; }).join("");
+$("#chips").innerHTML = CATS.map((k,i) => { const n = WORK.filter(w => w.cats.includes(k)).length;
+  return `<button class="chip wpill" type="button" data-f="${k}" aria-pressed="false" aria-controls="exhibits" aria-label="${LABELS[k]}, ${n} ${n>1?"pieces":"piece"}"><span class="k" aria-hidden="true">${String(i+1).padStart(2,"0")}</span>${LABELS[k]}<span class="n" aria-hidden="true">${n}</span></button>`; }).join("");
 function showCat(f, scroll){
   $$("#chips .chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.f===f));
   $$(".exhibit").forEach(x => { x.classList.toggle("hide", !x.dataset.cats.split(" ").includes(f)); x.classList.remove("pending"); });
   layoutExhibits(); sizeButtons(); if(typeof fitEmails==="function") fitEmails();
   const i = CATS.indexOf(f), nx = CATS[(i+1) % CATS.length], nb = $("#wnext");
   nb.dataset.f = nx; nb.querySelector(".t").textContent = `Next: ${LABELS[nx]}`;
-  if(scroll){ const y = $("#exhibits").getBoundingClientRect().top + scrollY - 110; scrollTo({top:y, behavior: reduce ? "auto" : "smooth"}); }
+  const on = $(`#chips .chip[data-f="${f}"]`), nav = $("#chips"); if(on) nav.scrollTo({left: on.offsetLeft - (nav.clientWidth - on.offsetWidth)/2, behavior: reduce ? "auto" : "smooth"});
+  if(scroll){ const y = $("#exhibits").getBoundingClientRect().top + scrollY - navH() - $("#wbar").offsetHeight - 12; if(Math.abs(scrollY - y) > 4) scrollTo({top:y, behavior: reduce ? "auto" : "smooth"}); }
 }
+const navH = () => $("#nav").offsetHeight;
+const setNavH = () => document.documentElement.style.setProperty("--navh", navH() + "px"); setNavH(); addEventListener("resize", setNavH);
+addEventListener("scroll", () => { const b = $("#wbar"); b.classList.toggle("stuck", Math.round(b.getBoundingClientRect().top) <= navH()); }, {passive:true});
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b) showCat(b.dataset.f, true); });
-$("#wnext").addEventListener("click", () => { showCat($("#wnext").dataset.f, false); const y = $("#chips").getBoundingClientRect().top + scrollY - 100; scrollTo({top:y, behavior: reduce ? "auto" : "smooth"}); });
+$("#wnext").addEventListener("click", () => showCat($("#wnext").dataset.f, true));
 showCat(CATS[0], false);
 
 /* ---- reels ---- */
@@ -872,11 +890,11 @@ function drawTrail(){ const L = +tp.dataset.len || 0; if(reduce){ tp.style.strok
 buildTrail(); addEventListener("load", buildTrail); addEventListener("resize", buildTrail);
 
 /* ---- nav state ---- */
-const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["about","experience","work","reels"].map(id => document.getElementById(id));
+const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["work","experience","about","photos","reels"].map(id => document.getElementById(id));
 let ticking = false;
 addEventListener("scroll", () => { if(ticking) return; ticking = true; requestAnimationFrame(() => {
   nav.classList.toggle("solid", scrollY > innerHeight*.75);
-  let a = null; secs.forEach(s => { if(s.getBoundingClientRect().top < innerHeight*.4) a = s.id; });
+  let a = null; secs.forEach(s => { if(!s.hidden && s.getBoundingClientRect().top < innerHeight*.4) a = s.id; });
   navLinks.forEach(l => l.classList.toggle("active", l.getAttribute("href")==="#"+a));
   drawTrail(); ticking = false; }); }, {passive:true});
 const menu = $("#menu"), links = $("#links");
@@ -927,6 +945,9 @@ $$(".ecar").forEach(c => { const t = c.querySelector(".ecar-track"), dots = [...
 /* highlight buttons jump to a work category */
 document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if(!b) return; showCat(b.dataset.goto, false);
   const x = document.querySelector(`.exhibit[data-cats~="${b.dataset.goto}"]`); if(x) scrollTo({top: x.getBoundingClientRect().top + scrollY - 90, behavior: reduce ? "auto" : "smooth"}); });
+/* dashboard demo: the inline iframe only loads on screens wide enough to show it */
+const demoMQ = matchMedia("(min-width:761px)"), loadDemo = () => { if(demoMQ.matches) $$(".demo iframe[data-src]").forEach(f => { if(!f.getAttribute("src")) f.src = f.dataset.src; }); };
+loadDemo(); demoMQ.addEventListener("change", loadDemo);
 /* dashboard demo: full screen */
 const dov = $("#demo-ov");
 document.addEventListener("click", e => { const b = e.target.closest(".demo-expand"); if(!b) return; const f = dov.querySelector("iframe"); if(!f.src.endsWith(b.dataset.src)) f.src = b.dataset.src; dov.classList.add("open"); document.body.style.overflow = "hidden"; $("#demo-close").focus(); });
