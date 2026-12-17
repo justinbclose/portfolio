@@ -531,7 +531,7 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
     <a class="mark" href="#home" aria-label="Justin Close, back to top">JC<span class="dot"></span></a>
     <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
     <nav id="links" aria-label="Sections">
-      <a href="#experience">Experience</a><a href="#work">Work</a><a href="#about">About</a><a href="#photos">Photos</a>
+      <a href="#experience">Experience</a><a href="#about">About</a><a href="#work">Work</a><a href="#photos">Photos</a>
       <a class="tm" href="#contact"><span class="ico"><svg><use href="#arr"/></svg></span>Let’s talk</a>
     </nav>
   </div>
@@ -585,20 +585,11 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
   </div>
 </section>
 <svg class="wave" data-wave="7" data-fill="#f5f5ef" data-bg="#2f3524" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-<section class="sec" id="work">
-  <div class="wrap">
-    <div class="chapter wchap"><span class="big" aria-hidden="true">02</span><span class="label">02 — Selected work</span><h2>The work</h2></div>
-    <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
-    <div class="exhibits" id="exhibits"></div>
-    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
-  </div>
-</section>
-
 <section class="sec" id="about" style="padding-top:clamp(40px,5vw,72px)">
   <div class="wrap">
     <div class="about-grid">
       <div class="about-text">
-        <div class="chapter"><span class="big" aria-hidden="true">03</span><span class="label">03 — About</span><h2>Ocean days,<br>mountain roots</h2></div>
+        <div class="chapter"><span class="big" aria-hidden="true">02</span><span class="label">02 — About</span><h2>Ocean days,<br>mountain roots</h2></div>
         <div class="about-cols">
         <p class="lead">I run digital strategy for three luxury brands in La Jolla, from the website and email to social, SEO and paid placements.</p>
         <p>Day to day that means planning campaigns, building eblasts and landing pages, managing vendors, and turning GA4 data into the reporting and audits for our Director of Sales and Marketing and the decks our board sees each quarter. I led our Revinate to Ascent360 CRM switch end to end, and I shoot and edit my own photo, video and drone content.</p>
@@ -624,6 +615,15 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
     </div>
     <p class="sub-h">Certifications</p>
     <div class="certs"><span>HubSpot AEO Certified</span><span>GA4 + GTM, Analytics Mania</span><span>HubSpot Email Marketing</span><span>Google Digital Marketing &amp; E-commerce</span><span>Microsoft Office Specialist</span></div>
+  </div>
+</section>
+
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="chapter wchap"><span class="big" aria-hidden="true">03</span><span class="label">03 — Selected work</span><h2>The work</h2></div>
+    <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
+    <div class="exhibits" id="exhibits"></div>
+    <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
   </div>
 </section>
 
@@ -890,7 +890,7 @@ function drawTrail(){ const L = +tp.dataset.len || 0; if(reduce){ tp.style.strok
 buildTrail(); addEventListener("load", buildTrail); addEventListener("resize", buildTrail);
 
 /* ---- nav state ---- */
-const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["experience","work","about","photos","reels"].map(id => document.getElementById(id));
+const nav = $("#nav"), navLinks = $$("#links a:not(.tm)"), secs = ["experience","about","work","photos","reels"].map(id => document.getElementById(id));
 let ticking = false;
 addEventListener("scroll", () => { if(ticking) return; ticking = true; requestAnimationFrame(() => {
   nav.classList.toggle("solid", scrollY > innerHeight*.75);
