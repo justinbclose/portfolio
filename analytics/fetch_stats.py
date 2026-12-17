@@ -26,7 +26,7 @@ def is_isp(org):
 
 def channel(src, med, camp):
     s, m = (src or "").lower(), (med or "").lower()
-    if m == "job_app" or s == "application": return "Job applications"
+    if is_app(src, med, camp) or s == "application": return "Job applications"
     if s == "resume": return "Resume"
     if s == "email" and m == "signature": return "Email signature"
     if "linkedin" in s or "lnkd" in s: return "LinkedIn"
@@ -56,7 +56,9 @@ _T0 = _time.time()  # the other transport, created only if the first one keeps f
 # Towns that are mostly cloud data centers (AWS, Google, Microsoft, Meta). Visits from here are
 # almost always bots: link-preview crawlers, uptime checkers, scrapers. They are counted separately.
 BOT_CITIES = ["Boardman", "Ashburn", "Council Bluffs", "The Dalles", "Quincy", "Prineville", "Forest City",
-              "Lenoir", "Moncks Corner", "Pryor", "Altoona", "Los Lunas", "Papillion", "Mayes County"]
+              "Lenoir", "Moncks Corner", "Pryor", "Altoona", "Los Lunas", "Papillion", "Mayes County",
+              # Microsoft's email-security scanners (they open every link in incoming mail, sometimes faking scrolls and taps)
+              "Moses Lake", "Des Moines", "West Des Moines"]
 
 def bot_filter(include_bots=False):
     from google.analytics.data_v1beta.types import FilterExpression, Filter
@@ -99,7 +101,20 @@ def dim_filter(field, value):
 
 # Where a job-application link was clicked (utm_source on links with utm_medium=job_app).
 # "application" = older ?ref=app-… links, which don't say which document they were in.
-APP_SOURCES = ["resume", "cover_letter", "email", "linkedin", "application_form", "application"]
+APP_SOURCES = ["resume", "cover_letter", "email", "follow_up", "linkedin", "application_form", "application"]
+GENERIC_CAMPAIGNS = ("", "(not set)", "(direct)", "(organic)", "(referral)")
+
+def is_app(src, med, camp):
+    """An application link: utm_medium=job_app, or a document source with a company code whose medium was
+    stripped on the way (some mail systems drop utm_medium, and GA then reports it as "(not set)")."""
+    s, m = (src or "").lower(), (med or "").lower()
+    return m == "job_app" or (m == "(not set)" and s in APP_SOURCES and (camp or "").lower() not in GENERIC_CAMPAIGNS)
+
+def app_filter():
+    from google.analytics.data_v1beta.types import FilterExpression, FilterExpressionList, Filter
+    return FilterExpression(and_group=FilterExpressionList(expressions=[
+        FilterExpression(filter=Filter(field_name="sessionMedium", in_list_filter=Filter.InListFilter(values=["job_app", "(not set)"]))),
+        FilterExpression(filter=Filter(field_name="sessionSource", in_list_filter=Filter.InListFilter(values=APP_SOURCES)))]))
 
 def _blank():
     return {"sessions": 0, "users": 0, "engSec": 0, "events": {}, "places": [], "via": {}}
@@ -107,34 +122,52 @@ def _blank():
 def app_detail(c, prop):
     """Per-application-link detail (last 90 days): what each company read, time spent, how many people,
     and which document the link was clicked in (via: resume / cover_letter / email / linkedin / application_form)."""
-    f = lambda: dim_filter("sessionMedium", "job_app")
+    f, D = app_filter, ["sessionCampaignName", "sessionSource", "sessionMedium"]
+    ok = lambda r: is_app(r["sessionSource"], r["sessionMedium"], r["sessionCampaignName"])
     out = {}
-    for r in run(c, prop, ["sessionCampaignName"], ["sessions", "activeUsers", "userEngagementDuration"], 90, 500, f()):
-        out[r["sessionCampaignName"]] = {**_blank(), "sessions": r["sessions"], "users": r["activeUsers"], "engSec": r["userEngagementDuration"]}
-    for r in run(c, prop, ["sessionCampaignName", "sessionSource"], ["sessions", "activeUsers", "userEngagementDuration"], 90, 1000, f()):
-        v = out.setdefault(r["sessionCampaignName"], _blank())["via"].setdefault(r["sessionSource"], {"sessions": 0, "users": 0, "engSec": 0, "events": {}})
-        v.update(sessions=r["sessions"], users=r["activeUsers"], engSec=r["userEngagementDuration"])
-    # one call gives what they read per company AND per document (company totals are the sum over documents)
-    for r in run(c, prop, ["sessionCampaignName", "sessionSource", "eventName"], ["eventCount"], 90, 5000, f()):
+    # per company and per document; rows are summed because a link can arrive with and without its medium
+    for r in run(c, prop, D, ["sessions", "activeUsers", "userEngagementDuration"], 90, 2000, f()):
+        if not ok(r): continue
+        d = out.setdefault(r["sessionCampaignName"], _blank())
+        v = d["via"].setdefault(r["sessionSource"], {"sessions": 0, "users": 0, "engSec": 0, "events": {}})
+        for o in (d, v):
+            o["sessions"] += r["sessions"]; o["users"] += r["activeUsers"]; o["engSec"] += r["userEngagementDuration"]
+    for r in run(c, prop, D + ["eventName"], ["eventCount"], 90, 5000, f()):
+        if not ok(r): continue
         d = out.setdefault(r["sessionCampaignName"], _blank())
         d["events"][r["eventName"]] = d["events"].get(r["eventName"], 0) + r["eventCount"]
-        d["via"].setdefault(r["sessionSource"], {"sessions": 0, "users": 0, "engSec": 0, "events": {}})["events"][r["eventName"]] = r["eventCount"]
-    for r in run(c, prop, ["sessionCampaignName", "city", "region", "countryId", "deviceCategory"], ["sessions"], 90, 2000, f()):
-        if r["sessionCampaignName"] in out:
-            out[r["sessionCampaignName"]]["places"].append({k: r[k] for k in ("city", "region", "countryId", "deviceCategory", "sessions")})
+        ve = d["via"].setdefault(r["sessionSource"], {"sessions": 0, "users": 0, "engSec": 0, "events": {}})["events"]
+        ve[r["eventName"]] = ve.get(r["eventName"], 0) + r["eventCount"]
+    places = {}
+    for r in run(c, prop, D + ["city", "region", "countryId", "deviceCategory"], ["sessions", "userEngagementDuration"], 90, 3000, f()):
+        if not ok(r) or r["sessionCampaignName"] not in out: continue
+        k = (r["sessionCampaignName"], r["city"], r["region"], r["countryId"], r["deviceCategory"])
+        p = places.setdefault(k, {"city": r["city"], "region": r["region"], "countryId": r["countryId"], "deviceCategory": r["deviceCategory"], "sessions": 0, "engSec": 0})
+        p["sessions"] += r["sessions"]; p["engSec"] += r["userEngagementDuration"]
+    for k, p in places.items(): out[k[0]]["places"].append(p)
     return out
 
 def coords():
+    """(city, country) -> lat/lon of the biggest city by that name, plus (city, country, state) for US cities."""
     try:
         import geonamescache
         gc = geonamescache.GeonamesCache(min_city_population=5000)
+        states = {v["code"]: v["name"].lower() for v in gc.get_us_states().values()}
         best = {}
         for c in gc.get_cities().values():
-            k = (c["name"].lower(), c["countrycode"])
-            if k not in best or c["population"] > best[k][2]: best[k] = (c["latitude"], c["longitude"], c["population"])
+            keys = [(c["name"].lower(), c["countrycode"])]
+            if c["countrycode"] == "US" and c.get("admin1code") in states: keys.append((c["name"].lower(), "US", states[c["admin1code"]]))
+            for k in keys:
+                if k not in best or c["population"] > best[k][2]: best[k] = (c["latitude"], c["longitude"], c["population"])
         return best
     except Exception as e:
         print("no geonamescache:", e); return {}
+
+def locate(geo, city, region, country_id):
+    if country_id == "US" and region and region != "(not set)":
+        # no state match: better no dot than a dot in the wrong state ("New York" is listed as "New York City")
+        return geo.get((city.lower(), "US", region.lower())) or geo.get((city.lower() + " city", "US", region.lower()))
+    return geo.get((city.lower(), country_id))
 
 def pull():
     prop = os.environ["GA4_PROPERTY_ID"].strip()
@@ -163,7 +196,7 @@ def pull():
         nvr = {r["newVsReturning"]: r["activeUsers"] for r in nvr_all[key]}
         cities = cities_all[key]
         for r in cities:
-            g = geo.get((r["city"].lower(), r["countryId"]))
+            g = locate(geo, r["city"], r["region"], r["countryId"])
             if g: r["lat"], r["lon"] = round(g[0], 3), round(g[1], 3)
         countries, regions, src = countries_all[key], regions_all[key], src_all[key]
         ch = defaultdict(lambda: {"activeUsers": 0, "sessions": 0})
@@ -185,7 +218,7 @@ def pull():
         }
     daily = run(c, prop, ["date", "newVsReturning"], ["activeUsers", "sessions", "screenPageViews"], 90, 1000)
     apps = run(c, prop, ["date", "sessionCampaignName", "sessionMedium", "sessionSource"], U, 90, 2000)
-    apps = [r for r in apps if r["sessionMedium"] == "job_app"]
+    apps = [r for r in apps if is_app(r["sessionSource"], r["sessionMedium"], r["sessionCampaignName"])]
     recent = run(c, prop, ["dateHour", "city", "region", "countryId", "sessionSource", "sessionMedium", "sessionCampaignName", "deviceCategory"], ["sessions", "userEngagementDuration"], 30, 1000)  # 30 days so the dashboard can match visits to emails you sent
     return ranges, daily, apps, recent, app_detail(c, prop)
 
