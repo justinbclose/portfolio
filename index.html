@@ -515,6 +515,46 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
   .demo iframe{height:min(calc(var(--fit) - 170px),640px)}
 }
 @media (max-width:760px){.demo iframe,.demo-cta{display:none}.demo-poster{display:block}.chrome-bar span{font-size:9.5px}}
+
+/* ===== Work + About premium restyle (additive) ===== */
+.wlead{max-width:60ch;margin:-4px 0 clamp(26px,3vw,42px);color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.55}
+.wlead b{color:var(--ink);font-weight:500}
+.wbar.stuck{background:color-mix(in srgb,var(--cream) 90%,transparent);backdrop-filter:blur(10px) saturate(1.1)}
+.wbar.stuck::after{box-shadow:0 12px 26px -20px rgba(35,38,28,.5)}
+.wpill{transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease)}
+.wpill:hover{transform:translateY(-1px)}
+.wpill[aria-pressed="true"]{box-shadow:0 12px 24px -12px rgba(47,53,36,.55)}
+.mat{border:1px solid color-mix(in srgb,var(--gold) 20%,var(--line));box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 34px 64px -36px rgba(35,38,28,.42)}
+.mat img.piece{transition:transform .5s var(--ease)}
+.mat img.piece:hover{transform:scale(1.012)}
+@keyframes matin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes wallin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.exhibits.swap .exhibit:not(.hide) .mat{animation:matin .55s var(--ease) both}
+.exhibits.swap .exhibit:not(.hide) .wall{animation:wallin .55s var(--ease) .08s both}
+/* demo: collapsed teaser + drop-down reveal */
+.exhibit:has(.demo) .mat{align-items:stretch}
+.demo-teaser{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;width:100%}
+.demo-thumb{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:14px;overflow:hidden;outline:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));box-shadow:0 26px 52px -30px rgba(35,38,28,.5)}
+.demo-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:0 0;transition:transform .6s var(--ease)}
+.demo-thumb:hover img,.demo-thumb:focus-visible img{transform:scale(1.03)}
+.demo-thumb-tag{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(245,245,239,.92);color:var(--ink);font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.demo-thumb-tag .ico{width:14px;height:14px}.demo-thumb-tag .ico svg{width:12px;height:12px}
+.demo-say{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.demo-syn{margin:0;color:var(--ink);font-size:clamp(15.5px,1.25vw,17px);line-height:1.5;max-width:48ch}
+.demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.demo-reveal{width:100%;margin-top:clamp(18px,2.5vw,28px);display:flex;flex-direction:column;gap:16px;animation:demodrop .5s var(--ease) both}
+.demo-reveal[hidden]{display:none}
+@keyframes demodrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.demo-teaser{grid-template-columns:1fr;gap:16px}.demo-reveal{display:none!important}}
+/* About: tighter + visual */
+.about-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(22px,3.5vw,44px) clamp(28px,5vw,72px)}
+.about-cols .lead{grid-column:1;grid-row:1}
+.about-cols .about-p{grid-column:2;grid-row:1;margin:0!important;max-width:62ch!important;color:var(--ink)}
+.about-facts{grid-column:1/-1;grid-row:2;list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,4vw,56px);border-top:1px solid var(--line)}
+.about-facts li{display:flex;flex-direction:column;gap:7px;padding:18px 2px 0}
+.about-facts .af-k{font:500 11px/1.5 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink)}
+.about-facts .af-v{font-size:15px;line-height:1.5;color:var(--ink)}
+@media (max-width:880px){.about-cols{grid-template-columns:1fr}.about-cols .lead,.about-cols .about-p,.about-facts{grid-column:1;grid-row:auto}.about-facts{grid-template-columns:1fr;gap:0}.about-facts li{padding:12px 0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -591,9 +631,13 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
       <div class="about-text">
         <div class="chapter"><span class="big" aria-hidden="true">02</span><span class="label">02 — About</span><h2>Ocean days,<br>mountain roots</h2></div>
         <div class="about-cols">
-        <p class="lead">I run digital strategy for three luxury brands in La Jolla, from the website and email to social, SEO and paid placements.</p>
-        <p>Day to day that means planning campaigns, building eblasts and landing pages, managing vendors, and turning GA4 data into the reporting and audits for our Director of Sales and Marketing and the decks our board sees each quarter. I led our Revinate to Ascent360 CRM switch end to end, and I shoot and edit my own photo, video and drone content.</p>
-        <p>I’m very AI focused: I bring new AI tools into our workflow and teach the team how to use them to get more done. I’m always learning, and I think like an owner. I built and sold a service business, and I still run a property management company. I grew up between Park City, the Vail Valley and San Diego, and I’m happiest on skis.</p>
+        <p class="lead">I run digital strategy for three luxury brands in La Jolla — website, email, social, SEO and paid.</p>
+        <p class="about-p">Day to day I plan campaigns, build eblasts and landing pages, manage vendors, and turn GA4 into the reporting and the decks our board sees each quarter. I led our Revinate → Ascent360 CRM switch end to end, and I shoot and edit my own photo, video and drone content.</p>
+          <ul class="about-facts">
+            <li><span class="af-k">Owner mindset</span><span class="af-v">Built and sold a service business; still runs a property-management company.</span></li>
+            <li><span class="af-k">AI-focused</span><span class="af-v">Brings new AI tools into the team’s workflow and teaches them to move faster.</span></li>
+            <li><span class="af-k">Roots</span><span class="af-v">Grew up between Park City, the Vail Valley and San Diego. Happiest on skis.</span></li>
+          </ul>
         </div>
         <div class="ctas">
           <a class="tm" href="https://www.linkedin.com/in/justin-close/"><span class="ico"><svg><use href="#ext"/></svg></span>LinkedIn</a>
@@ -621,6 +665,7 @@ footer{padding:28px var(--gut) 40px;display:flex;justify-content:space-between;f
 <section class="sec" id="work">
   <div class="wrap">
     <div class="chapter wchap"><span class="big" aria-hidden="true">03</span><span class="label">03 — Selected work</span><h2>The work</h2></div>
+    <p class="wlead">A working portfolio — the data tools I build, the campaigns I run, and the brands I shape. Pick an area to explore the pieces.</p>
     <div class="wbar" id="wbar"><div class="wnav" id="chips" role="group" aria-label="Work categories"></div></div>
     <div class="exhibits" id="exhibits"></div>
     <div class="wnext-row"><button class="tm solid" id="wnext" type="button"><span class="ico"><svg><use href="#arr"/></svg></span><span class="t">Next</span></button></div>
@@ -785,8 +830,7 @@ $("#exhibits").innerHTML = WORK.map((w,i) => {
   } else if(w.kind==="email"){
     mat = phone(`<iframe src="${w.src}" title="${esc(w.title)}, full email" loading="lazy" tabindex="0"></iframe>`, "email") + `<p class="label scroll-hint">Scroll inside the phone to read it all</p>`;
   } else if(w.kind==="demo"){
-    mat = `<div class="demo"><div class="chrome"><div class="chrome-bar"><i></i><i></i><i></i><span>Seacliff Hub · interactive demo · fictional data</span></div><iframe data-src="${w.src}" title="Interactive demo: ${esc(w.title)}" loading="lazy"></iframe><button class="demo-poster demo-expand" type="button" data-src="${w.src}" aria-label="Open the live demo full screen"><img src="img/hub-demo-poster.jpg" alt="The Seacliff marketing hub demo: Today page with KPI cards" width="1280" height="800" loading="lazy"><span class="tm solid">${tmIco("ext")}Open the live demo</span></button></div>
-      <div class="demo-cta"><button class="tm demo-expand" type="button" data-src="${w.src}">${tmIco("ext")}Expand to full screen</button><a class="tm" href="${w.src}" target="_blank" rel="noopener">${tmIco("ext")}Open in a new tab</a><span class="label">Click around inside · try the Advisor tab</span></div></div>`;
+    mat = `<div class="demo"><div class="demo-teaser"><button type="button" class="demo-thumb demo-toggle" aria-expanded="false" aria-controls="demoframe"><img src="img/hub-demo-poster.jpg" alt="The Seacliff marketing hub demo: Today page with KPI cards" width="1280" height="800" loading="lazy"><span class="demo-thumb-tag">${tmIco("ext")}Live demo</span></button><div class="demo-say"><p class="label">Interactive demo \u00b7 fictional data</p><p class="demo-syn">A private hub for a resort\u2019s whole marketing team \u2014 bookings, covers, events, email, web, paid and social in one place, refreshed every morning, with an AI Advisor that says what to do next. I designed, built and run it.</p><div class="demo-actions"><button type="button" class="tm solid demo-toggle" aria-expanded="false" aria-controls="demoframe">${tmIco("arr")}<span class="t">Open the interactive demo</span></button><a class="tm" href="${w.src}" target="_blank" rel="noopener">${tmIco("ext")}New tab</a></div></div></div><div class="demo-reveal" id="demoframe" hidden><div class="chrome"><div class="chrome-bar"><i></i><i></i><i></i><span>Seacliff Hub \u00b7 interactive demo \u00b7 fictional data</span></div><iframe data-src="${w.src}" title="Interactive demo: ${esc(w.title)}" loading="lazy"></iframe></div><div class="demo-cta"><button class="tm demo-expand" type="button" data-src="${w.src}">${tmIco("ext")}Full screen</button><a class="tm" href="${w.src}" target="_blank" rel="noopener">${tmIco("ext")}Open in a new tab</a><span class="label">Click around inside \u00b7 try the Advisor tab</span></div></div></div>`;
   } else if(w.kind==="fan"){
     mat = `<div class="fan">${w.screens.map(([src,alt]) => phone(`<img src="${src}" alt="Instagram profile ${esc(alt)}" loading="lazy">`)).join("")}</div><p class="label" style="text-align:center">${w.screens.map(x=>esc(x[1])).join(" · ")}<br><span style="letter-spacing:.08em;text-transform:none">Scroll inside each phone</span></p>` + (w.growth ? `<div class="growth">${w.growth.map(([cls,txt,pct,lab,who]) => { const r = cls ? 52 : 44, c = (2*Math.PI*r).toFixed(1); return `<figure class="ring-chart ${cls}" data-pct="${pct}" style="--c:${c};--off:${c}"><div class="inner"><svg viewBox="0 0 ${2*r+12} ${2*r+12}" aria-hidden="true"><circle class="track" cx="${r+6}" cy="${r+6}" r="${r}"/><circle class="bar" cx="${r+6}" cy="${r+6}" r="${r}"/></svg><span class="v" data-to="${pct}">${txt}</span></div><p><b>${esc(who)}</b>${esc(lab)}</p></figure>`; }).join("")}</div>` : "");
   }
@@ -813,6 +857,7 @@ function showCat(f, scroll){
   $$("#chips .chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.f===f));
   $$(".exhibit").forEach(x => { x.classList.toggle("hide", !x.dataset.cats.split(" ").includes(f)); x.classList.remove("pending"); });
   layoutExhibits(); sizeButtons(); if(typeof fitEmails==="function") fitEmails();
+  const exW=$("#exhibits"); exW.classList.remove("swap"); void exW.offsetWidth; exW.classList.add("swap");
   const i = CATS.indexOf(f), nx = CATS[(i+1) % CATS.length], nb = $("#wnext");
   nb.dataset.f = nx; nb.querySelector(".t").textContent = `Next: ${LABELS[nx]}`;
   const on = $(`#chips .chip[data-f="${f}"]`), nav = $("#chips"); if(on) nav.scrollTo({left: on.offsetLeft - (nav.clientWidth - on.offsetWidth)/2, behavior: reduce ? "auto" : "smooth"});
@@ -945,9 +990,16 @@ $$(".ecar").forEach(c => { const t = c.querySelector(".ecar-track"), dots = [...
 /* highlight buttons jump to a work category */
 document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if(!b) return; showCat(b.dataset.goto, false);
   const x = document.querySelector(`.exhibit[data-cats~="${b.dataset.goto}"]`); if(x) scrollTo({top: x.getBoundingClientRect().top + scrollY - 90, behavior: reduce ? "auto" : "smooth"}); });
-/* dashboard demo: the inline iframe only loads on screens wide enough to show it */
-const demoMQ = matchMedia("(min-width:761px)"), loadDemo = () => { if(demoMQ.matches) $$(".demo iframe[data-src]").forEach(f => { if(!f.getAttribute("src")) f.src = f.dataset.src; }); };
-loadDemo(); demoMQ.addEventListener("change", loadDemo);
+/* dashboard demo: collapsed by default — expands inline (desktop) or full screen (mobile) */
+const demoMQ = matchMedia("(min-width:761px)");
+document.addEventListener("click", e => { const t = e.target.closest(".demo-toggle"); if(!t) return;
+  const demo = t.closest(".demo"), rev = demo.querySelector(".demo-reveal"), src = demo.querySelector("[data-src]").dataset.src;
+  if(!demoMQ.matches){ const f = dov.querySelector("iframe"); if(!f.src.endsWith(src)) f.src = src; dov.classList.add("open"); document.body.style.overflow = "hidden"; $("#demo-close").focus(); return; }
+  const opening = rev.hasAttribute("hidden");
+  if(opening){ const fr = rev.querySelector("iframe[data-src]"); if(fr && !fr.getAttribute("src")) fr.src = fr.dataset.src; rev.hidden = false; } else { rev.hidden = true; }
+  demo.querySelectorAll(".demo-toggle").forEach(b => { b.setAttribute("aria-expanded", String(opening)); const tt = b.querySelector(".t"); if(tt) tt.textContent = opening ? "Hide the demo" : "Open the interactive demo"; });
+  if(opening && !reduce) rev.scrollIntoView({block:"nearest", behavior:"smooth"});
+});
 /* dashboard demo: full screen */
 const dov = $("#demo-ov");
 document.addEventListener("click", e => { const b = e.target.closest(".demo-expand"); if(!b) return; const f = dov.querySelector("iframe"); if(!f.src.endsWith(b.dataset.src)) f.src = b.dataset.src; dov.classList.add("open"); document.body.style.overflow = "hidden"; $("#demo-close").focus(); });
